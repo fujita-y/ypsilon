@@ -105,7 +105,7 @@ void printer_t::write_string(const uint8_t* utf8, int n) {
       continue;
     } else {
       int bytes = cnvt_utf8_to_ucs4(utf8 + i, &ucs4);
-      if (bytes < 0) fatal("%s:%u invalid utf8 encodeing in string", __FILE__, __LINE__);
+      if (bytes < 0) fatal("%s:%u invalid utf8 encoding in string", __FILE__, __LINE__);
       if (ucs4_subsequent(ucs4)) {
         write_ucs4(ucs4);
       } else {
@@ -139,7 +139,7 @@ void printer_t::write_pretty_symbol(const uint8_t* utf8, int n) {
       i = i + 1;
     } else {
       int bytes = cnvt_utf8_to_ucs4(utf8 + i, &ucs4);
-      if (bytes < 0) fatal("%s:%u invalid utf8 encodeing in symbol", __FILE__, __LINE__);
+      if (bytes < 0) fatal("%s:%u invalid utf8 encoding in symbol", __FILE__, __LINE__);
       if (ucs4_subsequent(ucs4)) {
         write_ucs4(ucs4);
       } else {
@@ -158,7 +158,7 @@ void printer_t::write_r6rs_symbol(const uint8_t* utf8, int n) {
   int i = 0;
   while (i < n) {
     int bytes = cnvt_utf8_to_ucs4(utf8 + i, &cp);
-    if (bytes < 0) fatal("%s:%u invalid utf8 encodeing in symbol", __FILE__, __LINE__);
+    if (bytes < 0) fatal("%s:%u invalid utf8 encoding in symbol", __FILE__, __LINE__);
     if ((i == 0 && ucs4_constituent(cp)) || (i > 0 && ucs4_subsequent(cp))) {
       write_ucs4(cp);
     } else {
