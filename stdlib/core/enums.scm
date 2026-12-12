@@ -92,7 +92,7 @@
   (define enum-set-member?
     (lambda (symbol set)
       (or (symbol? symbol)
-          (assertion-violation 'enum-set-member? (format "expected enum-set, but got ~r as argument 1" symbol) (list symbol set)))
+          (assertion-violation 'enum-set-member? (format "expected symbol, but got ~r as argument 1" symbol) (list symbol set)))
       (or (enum-set? set)
           (assertion-violation 'enum-set-member? (format "expected enum-set, but got ~r as argument 2" set) (list symbol set)))
       (and (memq symbol (enum-set-members set)) #t)))
