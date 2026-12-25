@@ -3659,8 +3659,8 @@ void digamma_t::emit_push_subr(context_t& ctx, scm_obj_t inst, scm_subr_t subr) 
   BasicBlock* CONTINUE = BasicBlock::Create(C, "continue", F);
 
   intptr_t argc = FIXNUM(CADR(operands));
-  auto sp = ctx.reg_sp.load(vm);
-  auto argv = IRB.CreateGEP(IntptrTy, IRB.CreateBitOrPointerCast(sp, IntptrPtrTy), VALUE_INTPTR(-argc));
+  llvm::Value* sp = ctx.reg_sp.load(vm);
+  llvm::Value* argv = IRB.CreateGEP(IntptrTy, IRB.CreateBitOrPointerCast(sp, IntptrPtrTy), VALUE_INTPTR(-argc));
 
 #if USE_TRACE_CODE
   CREATE_STORE_VM_REG(vm, m_pc, VALUE_INTPTR(inst));
@@ -3700,6 +3700,13 @@ void digamma_t::emit_push_subr(context_t& ctx, scm_obj_t inst, scm_subr_t subr) 
   IRB.CreateRet(VALUE_INTPTR(VM::native_thunk_resume_loop));
 
   IRB.SetInsertPoint(CONTINUE);
+  // the subr may have run Scheme code (custom port): reload the VM registers
+  ctx.reg_env.clear();
+  ctx.reg_cont.clear();
+  ctx.reg_sp.clear();
+  ctx.reg_fp.clear();
+  sp = ctx.reg_sp.load(vm);
+  argv = IRB.CreateGEP(IntptrTy, IRB.CreateBitOrPointerCast(sp, IntptrPtrTy), VALUE_INTPTR(-argc));
   if (argc == 1) {
     IRB.CreateStore(call, IRB.CreateBitOrPointerCast(argv, IntptrPtrTy));
   } else {
@@ -3725,8 +3732,8 @@ void digamma_t::emit_subr(context_t& ctx, scm_obj_t inst, scm_subr_t subr) {
   BasicBlock* CONTINUE = BasicBlock::Create(C, "continue", F);
 
   intptr_t argc = FIXNUM(CADR(operands));
-  auto sp = ctx.reg_sp.load(vm);
-  auto argv = IRB.CreateGEP(IntptrTy, IRB.CreateBitOrPointerCast(sp, IntptrPtrTy), VALUE_INTPTR(-argc));
+  llvm::Value* sp = ctx.reg_sp.load(vm);
+  llvm::Value* argv = IRB.CreateGEP(IntptrTy, IRB.CreateBitOrPointerCast(sp, IntptrPtrTy), VALUE_INTPTR(-argc));
 
 #if USE_TRACE_CODE
   CREATE_STORE_VM_REG(vm, m_pc, VALUE_INTPTR(inst));
@@ -3767,6 +3774,13 @@ void digamma_t::emit_subr(context_t& ctx, scm_obj_t inst, scm_subr_t subr) {
   IRB.SetInsertPoint(undef_true);
   IRB.CreateRet(VALUE_INTPTR(VM::native_thunk_resume_loop));
   IRB.SetInsertPoint(CONTINUE);
+  // the subr may have run Scheme code (custom port): reload the VM registers
+  ctx.reg_env.clear();
+  ctx.reg_cont.clear();
+  ctx.reg_sp.clear();
+  ctx.reg_fp.clear();
+  sp = ctx.reg_sp.load(vm);
+  argv = IRB.CreateGEP(IntptrTy, IRB.CreateBitOrPointerCast(sp, IntptrPtrTy), VALUE_INTPTR(-argc));
   if (argc) ctx.reg_sp.store(vm, IRB.CreateBitOrPointerCast(argv, IntptrTy));
 }
 
